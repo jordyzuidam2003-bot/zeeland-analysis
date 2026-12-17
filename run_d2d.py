@@ -294,8 +294,40 @@ def size(table):
 
 
 # --- 4. The runs ----------------------------------------------------------------------------------
+def route(cld, start, end):
+    """(Auxiliaries, Stocks) on the shortest route from start to end: the elements after start, end included.
+
+    Of equally short routes it takes the one with the fewest Auxiliaries. With the standard maxima an Auxiliary
+    passes on less of a change than a Stock does, so that is the route that passes on most.
+    """
+    kind = dict(zip(cld.elements["Element"], cld.elements["Type"]))
+    try:
+        routes = list(nx.all_shortest_paths(cld.graph, start, end))
+    except nx.NetworkXNoPath:
+        return "", ""
+    return min((sum(kind[e] == "Auxiliary" for e in r[1:]), sum(kind[e] == "Stock" for e in r[1:])) for r in routes)
+
+
+def explained_by_route(levers):
+    """How far the two counts on a lever's route explain how far the levers move one outcome.
+
+    Each element on the route multiplies the effect, so the logarithm of the effect falls by a fixed step per
+    element. We fit a straight line: log(median size) = a × Auxiliaries + b × Stocks + c. The share explained is
+    1 - (what the line leaves unexplained ÷ the differences between the levers), known as R².
+    """
+    y = np.log(levers["median size"].to_numpy(float))
+    counts = levers[["Auxiliaries on its route", "Stocks on its route"]].to_numpy(float)
+    X = np.column_stack([counts, np.ones(len(y))])
+    a, b, c = np.linalg.lstsq(X, y, rcond=None)[0]
+    unexplained = ((y - X @ [a, b, c]) ** 2).sum()
+    differences = ((y - y.mean()) ** 2).sum()
+    return {"levers": len(y), "share of the differences between levers the two counts explain": 1 - unexplained / differences,
+            "one more Auxiliary multiplies the effect by": np.exp(a), "one more Stock multiplies the effect by": np.exp(b)}
+
+
 def run_a(cld):
-    """Every element raised in turn; a row per outcome or side effect and element."""
+    """Every element raised in turn; a row per outcome or side effect and element. A second table says, per
+    outcome, how far the levers' effects follow from the Auxiliaries and Stocks on each lever's route."""
     sim = cld.base()
     if not check(cld, sim):
         return None
@@ -305,20 +337,33 @@ def run_a(cld):
         table = sim.effects(measured).drop(columns=measured)
         steps = nx.shortest_path_length(cld.graph, target=measured)
         for rank, name in enumerate(size(table).sort_values(ascending=False).index, 1):
+            auxiliaries, stocks = route(cld, name, measured)
             rows.append({"measured": measured, "as": "outcome" if measured in cld.outcomes else "side effect",
                          "rank": rank, "element": name, "lever": lever[name],
                          "median size": table[name].abs().median(),  # what the rank goes by
                          "median effect": table[name].median(),
                          "5%": table[name].quantile(0.05), "95%": table[name].quantile(0.95),
+                         "share of draws in which it raises it": (table[name] > 0).mean(),
                          # each connection on the way multiplies the effect by a strength well below one, so a
                          # lever further away tends to rank lower: to be read beside the rank
-                         "connections to it": steps.get(name, "")})
+                         "connections to it": steps.get(name, ""),
+                         "Auxiliaries on its route": auxiliaries, "Stocks on its route": stocks})
     result = pd.DataFrame(rows)
+    fits = []
     for outcome in cld.outcomes:
         rows = result[(result["measured"] == outcome) & (result["lever"] == "yes")]
         print(f"\n  {outcome}: the levers, by how far each moves it (SD)")
         print(rows.drop(columns=["measured", "as", "lever"]).round(3).to_string(index=False))
-    return result
+        reached = rows[(rows["connections to it"] != "") & (rows["median size"] > 0)]
+        if len(reached) > 3:  # the line has three numbers to fit, so it needs more levers than that
+            fit = explained_by_route(reached)
+            fits.append({"outcome": outcome, **fit})
+            print(f"\n  The Auxiliaries and Stocks on a lever's route explain "
+                  f"{fit['share of the differences between levers the two counts explain']:.0%} of the differences "
+                  f"between the {fit['levers']} levers' effects on it. One more Auxiliary multiplies a lever's effect by "
+                  f"{fit['one more Auxiliary multiplies the effect by']:.2f}, one more Stock by "
+                  f"{fit['one more Stock multiplies the effect by']:.2f}.")
+    return {"": result, "_routes": pd.DataFrame(fits)} if fits else result
 
 
 def run_b(cld):

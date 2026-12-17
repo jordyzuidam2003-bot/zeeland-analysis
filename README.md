@@ -19,7 +19,7 @@ A CLD says what influences what, and in which direction, but not how strongly. D
 
 | Run | Question | How | Result |
 | --- | --- | --- | --- |
-| A, whole map | Which elements, raised by one SD, move each outcome most by 2050, and how do the levers rank? | Every element raised in turn. The same is reported for the two side effects, farm profitability and the salinity of groundwater and ditches. | `A_whole_map.csv` |
+| A, whole map | Which elements, raised by one SD, move each outcome most by 2050, and how do the levers rank? | Every element raised in turn. The same is reported for the two side effects, farm profitability and the salinity of groundwater and ditches. Each row also gives the share of draws in which the element raises what is measured, and the number of Auxiliaries and of Stocks on its shortest route there. A second file says, per outcome, how far those two counts explain the levers' effects. | `A_whole_map.csv`, `A_whole_map_routes.csv` |
 | B, robustness | Does run A's ranking hold when the choices behind it are made differently? | Run A again with two elements given the other type, with the maxima 0.5 and 4 ÷ 24, with 1,000 samples, and with a second seed. Each reports its rank correlation with A. | `B_robustness.csv` |
 | C, loops | How far does each named feedback loop change a lever's effect? | Per loop, each lever's effect with the loop divided by its effect with the loop's closing connection cut, on the same samples. | `C_loops.csv` |
 | D, stronger maxima | From which maxima of the strengths does a loop change a lever's effect by more than a tenth? | Run C over a range of the two maxima. | `D_stronger_maxima.csv` |
@@ -102,7 +102,7 @@ It also stops on a dataset with a loop that holds no Stock, which D2D cannot sol
 ## Reading the results
 
 - **They are about the diagram, not a forecast.** The strengths are random. A high rank says that the structure gives a lever much to work through, not that it was measured to work on the island.
-- **Rank partly reflects position.** Every connection on the way passes on only part of a change, so a lever further from the outcome tends to rank lower. The results therefore show the number of connections beside the rank.
+- **Rank partly reflects position.** Every connection on the way passes on only part of a change, so a lever further from the outcome tends to rank lower. The results therefore show, beside the rank, the number of connections and the Auxiliaries and Stocks on the lever's shortest route; of equally short routes, the one with the fewest Auxiliaries, which pass on least. `A_whole_map_routes.csv` gives the share of the differences between the levers' effects that those two counts explain, from a straight line through the logarithm of each lever's effect. Where that share is high, the ranking says more about where a lever sits in the diagram than about the lever itself.
 - **The model is linear, except in run E.** It cannot show a threshold, such as how many neighbours a shared store needs. Two causes that only work together show only in run E, through its interaction terms. Every element starts at its average and a lever is raised by one SD, so two changes that are each small multiply into a much smaller one: run E shows whether pairs differ from the sum at that size of change, not what a large change would do.
 
 ## Whose code is what
