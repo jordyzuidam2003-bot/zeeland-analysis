@@ -1,0 +1,5 @@
+# The D2D authors' package (Uleman, CC BY-NC 4.0), at the commit this analysis ran on
+systemdynamics @ git+https://github.com/jerul/systemdynamics@df21924a7c868ba466a18981cfc93cc72982fc76
+# Its two numerical libraries, at the versions this analysis ran on
+jax==0.12.1
+diffrax==0.7.2
