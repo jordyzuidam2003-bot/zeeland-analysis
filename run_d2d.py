@@ -294,12 +294,12 @@ def size(table):
 
 
 # --- 4. The runs ----------------------------------------------------------------------------------
-def route(cld, start, end, fewest="Auxiliary"):
+def route(cld, start, end, fewest="Auxiliaries"):
     """(Auxiliaries, Stocks) on the shortest route from start to end: the elements after start, end included.
 
     Of equally short routes it takes the one with the fewest Auxiliaries. The standard maxima let an Auxiliary
     pass on at most 0.3 of a change, while a Stock gains up to 2/24 a year for 24 years, so that is the route
-    that passes on most. With fewest="Stock" it takes the other one, to show what the choice does.
+    that passes on most. With fewest="Stocks" it takes the other one, to show what the choice does.
     """
     kind = dict(zip(cld.elements["Element"], cld.elements["Type"]))
     try:
@@ -307,7 +307,7 @@ def route(cld, start, end, fewest="Auxiliary"):
     except nx.NetworkXNoPath:
         return "", ""
     counts = [(sum(kind[e] == "Auxiliary" for e in r[1:]), sum(kind[e] == "Stock" for e in r[1:])) for r in routes]
-    return min(counts) if fewest == "Auxiliary" else min(counts, key=lambda count: (count[1], count[0]))
+    return min(counts) if fewest == "Auxiliaries" else min(counts, key=lambda count: (count[1], count[0]))
 
 
 def explained_by_route(sizes, counts):
@@ -358,7 +358,7 @@ def run_a(cld):
         print(rows.drop(columns=["measured", "as", "lever"]).round(3).to_string(index=False))
         reached = rows[(rows["connections to it"] != "") & (rows["median size"] > 0)]
         if len(reached) > 3:  # the line has three numbers to fit, so it needs more levers than that
-            for fewest in ("Auxiliary", "Stock"):  # the first is the route the table above shows
+            for fewest in ("Auxiliaries", "Stocks"):  # the first is the route the table above shows
                 counts = [route(cld, name, outcome, fewest) for name in reached["element"]]
                 fit = explained_by_route(reached["median size"], counts)
                 fits.append({"outcome": outcome, "of equally short routes, the one with the fewest": fewest, **fit})
