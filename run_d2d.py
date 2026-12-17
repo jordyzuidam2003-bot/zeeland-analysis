@@ -37,8 +37,10 @@ DATASET = HERE / "data" / "cld_dataset.xlsx"
 RESULTS = HERE / "results"
 
 # --- Settings -------------------------------------------------------------------------------------
-YEARS = 24                  # the timeframe, 2026 to 2050; the base time unit is one year
-STRENGTH_STOCK = 2 / YEARS  # the strongest connection into a Stock, per year. The article's heuristic: the
+YEARS = 24                  # the timeframe, 2026 to 2050
+STEP = 3                    # the base time unit, in years: one year can be an exception, three show the trend
+STEPS = YEARS // STEP       # the timeframe in time steps
+STRENGTH_STOCK = 2 / STEPS  # the strongest connection into a Stock, per time step. The article's heuristic: the
 #                             change expected in the outcome over the timeframe, here 2 standard deviations
 #                             (SD), divided by the number of time units (p. 6)
 STRENGTH_AUX = 0.3          # the strongest connection into an Auxiliary. The article suggests 0.3 to 0.5 and
@@ -50,10 +52,10 @@ TOO_LARGE, TOO_SMALL = 10, 0.5  # an outcome that moves more, or never as much, 
 # Run B, robustness: what run A is repeated with
 OTHER_TYPES = {"Farmers' perceived urgency to adapt": "Stock",     # the two elements whose type is a judgement
                "Farmers' perceived norm to adapt": "Auxiliary"}    # call (p. 3); skipped where a dataset lacks them
-OTHER_STOCK, OTHER_AUX = 4 / YEARS, 0.5  # the upper end of what the article suggests (p. 6)
+OTHER_STOCK, OTHER_AUX = 4 / STEPS, 0.5  # the upper end of what the article suggests (p. 6)
 MORE_SAMPLES, OTHER_SEED = 1000, 2027
 # Run D, stronger maxima: the two maxima it runs over, from the standard ones upwards
-STOCK_RANGE = [2 / YEARS, 4 / YEARS, 6 / YEARS, 8 / YEARS, 12 / YEARS]
+STOCK_RANGE = [2 / STEPS, 4 / STEPS, 6 / STEPS, 8 / STEPS, 12 / STEPS]
 AUX_RANGE = [0.3, 0.5, 0.7, 0.9]
 A_TENTH = 0.1               # from this change in a lever's effect on, a loop counts as mattering
 # Run E, pairs: the element each lever is also raised with
@@ -207,7 +209,7 @@ def simulate(cld, types=None, stock=STRENGTH_STOCK, aux=STRENGTH_AUX, samples=SA
             for name, sheet in sheets.items():
                 sheet.to_excel(writer, sheet_name=name, index=False)
         settings = Extract(str(file)).extract_settings()
-        settings.N, settings.t_end, settings.seed, settings.time_unit = samples, YEARS, seed, "years"
+        settings.N, settings.t_end, settings.seed, settings.time_unit = samples, STEPS, seed, f"time steps of {STEP} years"
         settings.parameter_value_stocks, settings.parameter_value_aux = stock, aux
         d2d = D2D(settings)
         if together:
@@ -224,7 +226,7 @@ def simulate(cld, types=None, stock=STRENGTH_STOCK, aux=STRENGTH_AUX, samples=SA
 
 
 # --- 3. The exact solution, and the checks -------------------------------------------------------
-def exact(W, groups, years=YEARS):
+def exact(W, groups, steps=STEPS):
     """One sample's state in 2050 for each element raised, solved exactly: ends[raised, element].
 
     The package solves the model step by step. Without interaction terms the model is linear, so it also has an
@@ -243,7 +245,7 @@ def exact(W, groups, years=YEARS):
     # one exponential gives both e^(Mt), top left, and the integral, top right
     block = np.zeros((2 * len(S), 2 * len(S)))
     block[:len(S), :len(S)], block[:len(S), len(S):] = M, np.eye(len(S))
-    block = expm(block * years)
+    block = expm(block * steps)
     growth, integral = block[:len(S), :len(S)], block[:len(S), len(S):]
 
     raised = np.eye(n)  # a row per element raised by one SD: a Stock at its start, a Constant throughout, an
@@ -298,7 +300,7 @@ def route(cld, start, end, fewest="Auxiliaries"):
     """(Auxiliaries, Stocks) on the shortest route from start to end: the elements after start, end included.
 
     Of equally short routes it takes the one with the fewest Auxiliaries. The standard maxima let an Auxiliary
-    pass on at most 0.3 of a change, while a Stock gains up to 2/24 a year for 24 years, so that is the route
+    pass on at most 0.3 of a change, while a Stock gains up to 2/8 a time step for 8 time steps, so that is the route
     that passes on most. With fewest="Stocks" it takes the other one, to show what the choice does.
     """
     kind = dict(zip(cld.elements["Element"], cld.elements["Type"]))
@@ -375,7 +377,7 @@ def run_b(cld):
     base = cld.base()
     types = {name: kind for name, kind in OTHER_TYPES.items() if name in set(cld.elements["Element"])}
     variants = {
-        f"maxima {OTHER_AUX} and {OTHER_STOCK * YEARS:.0f}/{YEARS}": dict(stock=OTHER_STOCK, aux=OTHER_AUX),
+        f"maxima {OTHER_AUX} and {OTHER_STOCK * STEPS:.0f}/{YEARS}": dict(stock=OTHER_STOCK, aux=OTHER_AUX),
         f"{MORE_SAMPLES} samples": dict(samples=MORE_SAMPLES),
         f"seed {OTHER_SEED}": dict(seed=OTHER_SEED)}
     if types:
@@ -499,7 +501,7 @@ def run_d(cld):
         rows = loop_rows(cld, sim, stock / STRENGTH_STOCK, aux / STRENGTH_AUX)
         past = rows.groupby(["loop", "outcome"], sort=False)["runs past the limit"].first().reset_index()
         part = by_loop(rows).merge(past, on=["loop", "outcome"])
-        part.insert(3, "strongest connection into a Stock, per year", round(stock, 4))
+        part.insert(3, "strongest connection into a Stock, per year", round(stock / STEP, 4))
         part.insert(4, "strongest connection into an Auxiliary", aux)
         parts.append(part)
     result = pd.concat(parts, ignore_index=True)

@@ -8,7 +8,7 @@ The report asks which barriers hold back the adaptation of arable farming on Sch
 
 A CLD says what influences what, and in which direction, but not how strongly. Diagrams-to-Dynamics (D2D) deals with that by drawing every strength at random, simulating the diagram, and repeating this many times (Uleman et al., 2026). What holds across the draws follows from the diagram's structure.
 
-1. Each element is a **Constant** (it stays as it is), a **Stock** (it takes a year or more to follow its causes) or an **Auxiliary** (it follows within the year).
+1. Each element is a **Constant** (it stays as it is), a **Stock** (it takes three years or more to follow its causes) or an **Auxiliary** (it follows within three years).
 2. Every connection gets a random strength, with the sign the diagram gives it.
 3. Each element in turn is raised by one standard deviation (SD), and the model runs from 2026 to 2050.
 4. The elements are ranked by how far they move each outcome: the number of farms with freshwater storage, and the number of farms with other adaptation measures.
@@ -32,8 +32,8 @@ A CLD says what influences what, and in which direction, but not how strongly. D
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Base time unit, timeframe | 1 year, 24 years | 2026 to 2050, the report's horizon |
-| Strongest connection into a Stock | 2 ÷ 24 per year | the article's heuristic: the change expected in the outcome, here 2 SD, divided by the number of time units (p. 6) |
+| Base time unit, timeframe | 3 years, 24 years | one year can be an exception, three years show the trend a farm invests on; 2026 to 2050, the report's horizon, in 8 time steps |
+| Strongest connection into a Stock | 2 ÷ 8 per time step | the article's heuristic: the change expected in the outcome, here 2 SD, divided by the number of time units (p. 6); the result files give it per year, 2 ÷ 24 |
 | Strongest connection into an Auxiliary | 0.3 | the article suggests 0.3 to 0.5 and uses 0.3 in its own example (p. 6) |
 | Samples | 200 | both halves of the samples give nearly the same ranking; the script prints how nearly |
 | Random seed | 2026 | a run can be repeated exactly |
