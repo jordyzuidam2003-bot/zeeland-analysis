@@ -4,7 +4,7 @@ The analysis code and dataset for a report by Lenne Steeghs and Jordy Zuidam, wr
 
 ## What it is for
 
-The report's causal loop diagram (CLD) draws how arable farmers on Schouwen-Duiveland, in the south-west of the Netherlands, come to adapt or not to salinisation and freshwater scarcity. This code simulates that diagram with Diagrams-to-Dynamics (D2D; Uleman et al., 2026), to see which levers may matter most. D2D draws every connection's strength at random, with the sign the diagram gives it, runs the model from 2026 to 2050, and repeats this many times. What holds across the draws follows from the diagram's structure; it is not a forecast.
+The report's causal loop diagram (CLD) draws how arable farmers on Schouwen-Duiveland, in the south-west of the Netherlands, come to adapt or not to salinisation and freshwater scarcity. This code simulates that diagram with Diagrams-to-Dynamics (D2D; Uleman et al., 2026), to see which levers may matter most. D2D draws every connection's strength at random, with the sign the diagram gives it, runs the model from 2026 to 2050, and repeats this many times.
 
 `run_d2d.py` holds six runs:
 
@@ -38,7 +38,7 @@ All six runs take about a minute. The script prints each run's checks and saves 
 
 ## The dataset
 
-`data/cld_dataset.xlsx` is the report's CLD as the analysis uses it. It holds no personal data. Another CLD can be run in the same form; one without the last three sheets runs A and B only.
+`data/cld_dataset.xlsx` is the report's CLD as the analysis uses it. It holds no personal data.
 
 - **Elements:** Element; Type (Constant, Stock or Auxiliary); Lever, Outcome and Side effect (yes or empty). Role and SETS domain are not used by the code.
 - **Connections:** From, To; Sign (+ or -). Delayed is not used by the code.
