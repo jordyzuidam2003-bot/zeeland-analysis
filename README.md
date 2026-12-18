@@ -52,7 +52,7 @@ All six runs take about a minute. The script prints each run's checks and saves 
 | --- | --- |
 | The D2D method | Uleman et al. (2026) |
 | The sampling and the simulation: the Python package [`systemdynamics`](https://github.com/jerul/systemdynamics), installed at a fixed version and not copied here | Jeroen F. Uleman, licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): free for non-commercial use, with attribution |
-| `run_d2d.py`: reading the dataset, the settings, the checks and the six runs | Lenne Steeghs and Jordy Zuidam, written with the help of Claude (Anthropic) |
+| `run_d2d.py`: reading the dataset, the settings, the checks and the six runs | Lenne Steeghs and Jordy Zuidam |
 
 ## Reference
 
